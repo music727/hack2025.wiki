@@ -162,6 +162,11 @@ AI ERP Unified Costing (Subledger-First Architecture):
 - **Only designated books flow from Subledger → GL** (via posting layers)
 - **Managerial/reporting books remain in Subledger only** (queryable, reportable, but not in GL)
 
+**This is the Hybrid Model:**
+- **Like Classic Inventory Costing:** Primary book posts to GL for financial statements
+- **Like GIA:** Other books provide multi-method views in subledger for reporting
+- **Best of both:** Single architecture supports both patterns
+
 **Why Subledger-First Matters:**
 
 | Benefit | Description |
@@ -872,6 +877,49 @@ CostBook:
   initializationDate: "2026-01-01"
   initializationMode: "FromDate"  # FromDate | FromInventoryClose | Fresh
 ```
+
+### Multi-Currency Support Per Book
+
+Each Cost Book links to a D365 Ledger, inheriting its currency. This enables multi-currency inventory valuation:
+
+```yaml
+# Multi-Currency Book Configuration
+
+# US Operations - USD
+CostBook:
+  bookId: "GAAP_PRIMARY"
+  ledgerId: "USMF"          # USD functional currency
+  # Inventory valued in USD; posts to GL in USD
+
+# IFRS Reporting - EUR  
+CostBook:
+  bookId: "IFRS_REPORTING"
+  ledgerId: "EURF"          # EUR reporting currency
+  postingType: "SubledgerOnly"
+  # Same inventory valued in EUR for consolidation
+
+# Group Consolidation - GBP
+CostBook:
+  bookId: "GROUP_CONSOL"
+  ledgerId: "GBPF"          # GBP group currency
+  postingType: "SubledgerOnly"
+  # Same inventory valued in GBP for UK parent
+```
+
+**Multi-Currency Behavior:**
+
+| Transaction | GAAP Book (USD) | IFRS Book (EUR) | Group Book (GBP) |
+|-------------|-----------------|-----------------|------------------|
+| PO Receipt: €10,000 | $11,000 (@ 1.10) | €10,000 (native) | £8,500 (@ 0.85) |
+| Unit Cost | $110/unit | €100/unit | £85/unit |
+| Currency Source | Ledger USMF | Ledger EURF | Ledger GBPF |
+| FX Rate | Spot at receipt | No conversion | Spot at receipt |
+
+**Why Multi-Currency Per Book Matters:**
+- **Eliminates runtime conversion:** Each book stores values in its native currency
+- **Consistent with D365 model:** Uses existing ledger currency infrastructure
+- **Supports consolidation:** Group reporting currency book for parent company
+- **Management flexibility:** Budget-rate books for planning/analysis
 
 **Posting Type Explanation:**
 
