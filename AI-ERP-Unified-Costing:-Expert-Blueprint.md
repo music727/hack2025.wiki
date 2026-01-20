@@ -20,6 +20,8 @@ Let me be direct: Microsoft has three costing-related capabilities that confuse 
 
 None of the three current options deliver this. The draft Costing Engine spec recognizes the need but proposes an overly complex solution that would take months to configure and years to stabilize.
 
+**Our approach:** Deliver incrementally. MVP matches GIA business scenarios with native integration and subledger-only posting. GL posting, additional valuation methods, and allocations follow in subsequent phases.
+
 ---
 
 # PART I: EXPERT PERSPECTIVES
@@ -204,32 +206,54 @@ AI ERP Unified Costing (Subledger-First Architecture):
 ### Phased Delivery Roadmap
 
 ```
-PHASE 1: FOUNDATION (6 months)
-├── Native multi-book architecture in D365 F&O
-├── FIFO, LIFO, Weighted Average, Standard Cost
-├── Multiple books posting to GL via posting layers
-├── Pre-built policy templates (GAAP, IFRS, Management)
-├── Basic overhead allocation (period-end, by quantity/value)
-└── Inventory close integration
+PHASE 1: MVP - GIA PARITY + NATIVE INTEGRATION (4-5 months)
+┌─────────────────────────────────────────────────────────────────┐
+│ Goal: Replace GIA with native capability; subledger-only        │
+├─────────────────────────────────────────────────────────────────┤
+│ ✓ Native multi-book architecture in D365 F&O                   │
+│ ✓ Weighted Average valuation (GIA's current method)            │
+│ ✓ Multi-currency support per book                              │
+│ ✓ ALL books post to D365 Finance Subledger                     │
+│ ✓ Subledger inquiries & reporting (no GL posting yet)          │
+│ ✓ Pre-built policy templates (GAAP, IFRS, Management)          │
+│ ✓ Cost categories: Material, Freight, Duty (GIA scope)         │
+│ ✓ GIA migration tools                                          │
+│                                                                  │
+│ NOT in Phase 1: GL posting, FIFO/LIFO, allocations, close      │
+└─────────────────────────────────────────────────────────────────┘
 
-PHASE 2: ALLOCATION & LANDED COST (3 months)
+PHASE 2: GL POSTING & VALUATION METHODS (3-4 months)
+├── GL posting via posting layers (Current, Operations, Tax)
+├── FIFO, LIFO, Standard Cost valuation methods
+├── Inventory close integration
+├── Subledger ↔ GL reconciliation
+└── Period close workflow
+
+PHASE 3: ALLOCATION & LANDED COST (3 months)
+├── Basic overhead allocation (period-end, by quantity/value)
 ├── Advanced allocation patterns (volume, weight, custom)
 ├── Landed Cost module integration
 ├── Freight/duty allocation to PO lines
 └── Allocation versioning and what-if
 
-PHASE 3: PROFITABILITY (3 months)
+PHASE 4: PROFITABILITY & AI (6 months)
 ├── Customer costing
-├── Channel costing
+├── Channel costing  
 ├── Project costing integration
-└── Margin analysis workspaces
-
-PHASE 4: AI ENHANCEMENT (6 months)
 ├── AI-driven allocation recommendations
 ├── Anomaly detection for cost variances
-├── Predictive costing for what-if scenarios
 └── Natural language cost inquiry
 ```
+
+**Why MVP = GIA Parity + Subledger-Only:**
+
+| Rationale | Benefit |
+|-----------|--------|
+| **De-risk delivery** | Smaller scope; faster to market |
+| **Prove architecture** | Validate subledger-first before adding GL complexity |
+| **GIA migration path** | Customers can move to native without feature loss |
+| **Incremental value** | Each phase adds clear value; no "big bang" |
+| **Learn from usage** | Real customer feedback before Phase 2 |
 
 ### Risk Register
 
@@ -281,24 +305,31 @@ As a Product Manager, my job is to ensure we build the **right thing** (not just
 **Unlike** GIA (add-on, shadow-only) or Cost Accounting (complex, no valuation)  
 **Our product** is simple to configure, posts to subledger, and works with existing D365 infrastructure.
 
-### Feature Prioritization (MoSCoW)
+### Feature Prioritization (MoSCoW for MVP)
 
-| Feature | Priority | Rationale |
-|---------|----------|----------|
-| **Multi-book valuation (FIFO, LIFO, Avg, Std)** | **Must Have** | Core value proposition; without this, no product |
-| **Subledger integration for all books** | **Must Have** | Audit trail; reconciliation; foundational |
-| **GL posting via posting layers** | **Must Have** | Statutory books must reach GL |
-| **Pre-built policy templates** | **Must Have** | Simplicity; adoption driver |
-| **Basic overhead allocation** | **Should Have** | Key differentiator from GIA |
-| **Inventory close integration** | **Should Have** | Period-end is critical for finance |
-| **Landed Cost integration** | **Could Have** | Important but can be Phase 2 |
-| **Customer/channel profitability** | **Could Have** | Phase 3; extends value but not core |
-| **AI-driven recommendations** | **Won't Have (Phase 1)** | Future differentiator; not MVP |
+| Feature | Priority | Phase | Rationale |
+|---------|----------|-------|----------|
+| **Multi-book architecture (native)** | **Must Have** | 1 | Core value proposition; replaces GIA add-on |
+| **Weighted Average valuation** | **Must Have** | 1 | GIA's current method; sufficient for MVP |
+| **Subledger integration for all books** | **Must Have** | 1 | Audit trail; reporting; GIA parity |
+| **Pre-built policy templates** | **Must Have** | 1 | Simplicity; GIA convention replacement |
+| **Multi-currency per book** | **Must Have** | 1 | GIA feature; global customers need this |
+| **GIA migration tools** | **Must Have** | 1 | Enable existing GIA customers to move |
+| **GL posting via posting layers** | **Should Have** | 2 | Key capability but adds complexity |
+| **FIFO/LIFO/Standard Cost** | **Should Have** | 2 | Extends beyond GIA; Phase 2 enhancement |
+| **Inventory close integration** | **Should Have** | 2 | Required for GL posting books |
+| **Basic overhead allocation** | **Could Have** | 3 | Key differentiator from GIA; Phase 3 |
+| **Landed Cost integration** | **Could Have** | 3 | Important but can wait |
+| **Customer/channel profitability** | **Could Have** | 4 | Extends value but not core |
+| **AI-driven recommendations** | **Won't Have (MVP)** | 4 | Future differentiator |
 
 ### Key Product Decisions
 
 | Decision | Options Considered | Decision Made | Rationale |
 |----------|-------------------|---------------|----------|
+| **MVP scope** | Full feature set / GIA parity first | **GIA parity first** | De-risk; faster to market; prove architecture |
+| **MVP GL posting** | Include GL posting / Subledger-only | **Subledger-only** | Reduces complexity; GIA customers don't have GL today |
+| **MVP valuation** | All methods / Weighted Avg only | **Weighted Avg only** | GIA's current method; sufficient for MVP |
 | **Replace or extend GIA?** | Extend GIA / Replace GIA / Coexist | **Replace** | GIA's add-on architecture is the root problem; clean break needed |
 | **Replace or freeze Cost Accounting?** | Replace / Freeze / Enhance | **Freeze** | Existing customers need stability; new customers get Unified Costing |
 | **All books to subledger?** | All to subledger / GL-posting books only | **All to subledger** | Consistent audit trail; flexibility to promote books later |
@@ -316,14 +347,23 @@ As a Product Manager, my job is to ensure we build the **right thing** (not just
 
 ### Success Metrics (Product KPIs)
 
-| Metric | Definition | Target | Measurement |
-|--------|------------|--------|-------------|
-| **Adoption rate** | % of new D365 AI ERP customers using Unified Costing | 60% by Year 2 | Telemetry |
-| **Time to first book** | Days from project start to first cost book live | ≤ 5 days | Customer surveys |
-| **Configuration complexity** | # of master data records created | ≤ 50 | Telemetry |
-| **NPS** | Net Promoter Score from costing users | > 50 | Quarterly surveys |
-| **Support tickets** | Tickets per 1000 active customers | < 10/month | Support data |
-| **GIA migration rate** | % of GIA customers migrated within 2 years | 80% | CRM tracking |
+| Metric | Definition | MVP Target | Phase 2+ Target | Measurement |
+|--------|------------|------------|-----------------|-------------|
+| **Adoption rate** | % of new D365 AI ERP customers using Unified Costing | 30% by Year 1 | 60% by Year 2 | Telemetry |
+| **Time to first book** | Days from project start to first cost book live | ≤ 3 days | ≤ 5 days | Customer surveys |
+| **Configuration complexity** | # of master data records created | ≤ 30 | ≤ 50 | Telemetry |
+| **GIA migration rate** | % of GIA customers migrated | 50% within 6 months | 80% within 2 years | CRM tracking |
+| **NPS** | Net Promoter Score from costing users | > 40 | > 50 | Quarterly surveys |
+| **Support tickets** | Tickets per 1000 active customers | < 15/month | < 10/month | Support data |
+
+**MVP-Specific Success Criteria:**
+
+| Criterion | Measure | Target |
+|-----------|---------|--------|
+| **GIA feature parity** | All GIA scenarios supported | 100% |
+| **No GL impact** | MVP books stay in subledger | Zero GL postings |
+| **Migration success** | GIA customers can cut over | < 1 day cutover |
+| **Reporting available** | Power BI / Entity Store works | Day 1 |
 
 ### User Personas
 
@@ -338,24 +378,33 @@ As a Product Manager, my job is to ensure we build the **right thing** (not just
 ### Product Roadmap Communication
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    UNIFIED COSTING ROADMAP                      │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  NOW (Phase 1)              NEXT (Phase 2)         LATER        │
-│  ─────────────              ──────────────         ─────        │
-│                                                                  │
-│  ✓ Multi-book valuation     • Landed Cost          • AI-driven  │
-│  ✓ FIFO/LIFO/Avg/Std          integration            allocation │
-│  ✓ Subledger integration    • Advanced             • Predictive │
-│  ✓ GL posting via layers      allocation             costing    │
-│  ✓ Policy templates         • What-if scenarios   • Natural     │
-│  ✓ Basic allocation         • Customer costing      language    │
-│  ✓ Inventory close                                   inquiry    │
-│                                                                  │
-│  6 months                   3-6 months             6-12 months  │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       UNIFIED COSTING ROADMAP                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  PHASE 1: MVP            PHASE 2              PHASE 3          PHASE 4     │
+│  (GIA Parity)            (GL Posting)         (Allocation)     (AI)        │
+│  ───────────────         ───────────          ───────────      ─────       │
+│                                                                              │
+│  ✓ Native multi-book     • GL posting         • Overhead       • AI-driven │
+│  ✓ Weighted Average        via layers           allocation       recommend │
+│  ✓ Subledger posting     • FIFO/LIFO/Std      • Landed Cost    • Anomaly   │
+│  ✓ Policy templates      • Inventory close      integration      detection │
+│  ✓ Multi-currency        • SL↔GL reconcile    • What-if        • Profitab- │
+│  ✓ GIA migration         • Period close       • Customer         ility     │
+│                            workflow             costing                     │
+│                                                                              │
+│  📊 Subledger Only       📊 + General Ledger  📊 + Allocation  📊 + AI     │
+│                                                                              │
+│  4-5 months              3-4 months           3 months         6 months    │
+│                                                                              │
+│  ─────────────────────────────────────────────────────────────────────────  │
+│  WHY THIS ORDER:                                                             │
+│  1. MVP proves architecture & enables GIA migration                         │
+│  2. GL posting adds statutory compliance (most customers need this)        │
+│  3. Allocation differentiates from GIA (for customers who need it)         │
+│  4. AI adds future value once foundation is stable                         │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Go-to-Market Considerations
@@ -547,23 +596,47 @@ Before full development, these technical questions must be answered:
 
 ### Engineering Estimates (Order of Magnitude)
 
+**PHASE 1: MVP (GIA Parity + Subledger-Only)**
+
 | Component | Effort | Dependencies |
 |-----------|--------|--------------|
 | **CostBook entity and management** | 4 weeks | None |
 | **CostingPolicy templates** | 3 weeks | CostBook |
 | **CostEvent capture** | 3 weeks | CostBook |
-| **Valuation engine (FIFO/LIFO/Avg/Std)** | 8 weeks | CostEvent |
-| **CostBookEntry generation** | 4 weeks | Valuation engine |
-| **GL posting integration** | 6 weeks | CostBookEntry |
-| **Allocation engine** | 6 weeks | CostBookEntry |
-| **Inventory close integration** | 6 weeks | All above |
-| **Workspaces and inquiries** | 4 weeks | All above |
-| **Migration tools** | 4 weeks | All above |
-| **Testing and stabilization** | 8 weeks | All above |
+| **Weighted Average valuation** | 3 weeks | CostEvent |
+| **CostBookEntry generation** | 3 weeks | Valuation engine |
+| **Subledger posting (all books)** | 4 weeks | CostBookEntry |
+| **Multi-currency support** | 2 weeks | CostBook |
+| **Workspaces and inquiries** | 3 weeks | All above |
+| **GIA migration tools** | 3 weeks | All above |
+| **Testing and stabilization** | 6 weeks | All above |
 
-**Total: ~56 weeks of engineering effort** (not calendar time; parallelizable)
+**Phase 1 Total: ~34 weeks of engineering effort**
 
-With a team of 6-8 engineers, **Phase 1 could be delivered in 6-8 months**.
+With a team of 5-6 engineers, **MVP could be delivered in 4-5 months**.
+
+**PHASE 2: GL Posting & Valuation Methods**
+
+| Component | Effort | Dependencies |
+|-----------|--------|--------------|
+| **GL posting integration** | 6 weeks | Phase 1 complete |
+| **FIFO/LIFO/Standard Cost engines** | 6 weeks | Phase 1 complete |
+| **Inventory close integration** | 6 weeks | GL posting |
+| **SL ↔ GL reconciliation** | 3 weeks | GL posting |
+| **Testing and stabilization** | 4 weeks | All above |
+
+**Phase 2 Total: ~25 weeks** (3-4 months with 4-5 engineers)
+
+**PHASE 3: Allocation & Landed Cost**
+
+| Component | Effort | Dependencies |
+|-----------|--------|--------------|
+| **Allocation engine** | 6 weeks | Phase 2 complete |
+| **Landed Cost integration** | 4 weeks | Allocation engine |
+| **What-if scenarios** | 3 weeks | Allocation engine |
+| **Testing** | 3 weeks | All above |
+
+**Phase 3 Total: ~16 weeks** (3 months with 3-4 engineers)
 
 ---
 
@@ -583,33 +656,51 @@ With a team of 6-8 engineers, **Phase 1 could be delivered in 6-8 months**.
 
 Based on typical customer implementations:
 
+**MVP IMPLEMENTATION (GIA Migration / New Customer):**
+
 ```
-WEEK 1: FOUNDATION
-├── Day 1-2: Business requirements workshop
-│   └── Identify: Books needed, valuation methods, key cost categories
-├── Day 3-4: System configuration
+WEEK 1: SETUP & MIGRATION
+├── Day 1: Business requirements workshop
+│   └── Identify: Books needed, currencies, key cost categories
+├── Day 2-3: System configuration  
 │   └── Create: Cost Books, assign policy templates
+├── Day 4: GIA Migration (if applicable)
+│   └── Run: GIA data migration tool
 └── Day 5: Validation
     └── Test: Sample transactions through each book
+    └── Verify: Subledger entries, inquiry reports
 
-WEEK 2: REFINEMENT
-├── Day 1-2: Policy customization
-│   └── Add: Book-specific overrides where needed
-├── Day 3-4: Allocation setup
-│   └── Configure: Overhead allocation rules
-└── Day 5: Integration testing
-    └── Validate: GL posting, subledger tie-out
-
-WEEK 3: CUTOVER
-├── Day 1-2: Historical data initialization
-│   └── Run: Opening balance priming
-├── Day 3-4: Parallel run
-│   └── Compare: New costing vs. existing/Excel
+WEEK 2: REPORTING & GO-LIVE
+├── Day 1-2: Reporting setup
+│   └── Configure: Power BI reports, Entity Store refresh
+├── Day 3-4: Parallel run (optional)
+│   └── Compare: New costing vs. GIA/existing
 └── Day 5: Go-live
     └── Enable: Production processing
+    └── Disable: GIA (if migrating)
 ```
 
-**Total implementation: 15 working days** (vs. 60+ days for current Cost Accounting)
+**Total MVP implementation: 10 working days** (vs. 60+ days for Cost Accounting)
+
+**PHASE 2+ IMPLEMENTATION (Adding GL Posting):**
+
+```
+WEEK 1: GL CONFIGURATION
+├── Day 1-2: Identify which books need GL posting
+│   └── Configure: PostingType = GL, assign posting layers
+├── Day 3-4: Account mapping
+│   └── Validate: Inventory posting profiles, overrides
+└── Day 5: Testing
+    └── Verify: Subledger ↔ GL reconciliation
+
+WEEK 2: INVENTORY CLOSE & GO-LIVE
+├── Day 1-2: Inventory close integration
+│   └── Configure: Close workflow for GL-posting books
+├── Day 3-4: Period close testing
+│   └── Run: Full period close cycle
+└── Day 5: Go-live
+    └── Enable: GL posting for designated books
+```
 
 ### Common Configuration Patterns
 
@@ -921,32 +1012,31 @@ AllocationRule:
 │  ┌─────────────────────────────────────────────────────────────┐│
 │  │ COST BOOKS OVERVIEW                       Period: Jan 2026 ││
 │  │                                                              ││
-│  │  Book             Value          Posting     Layer          ││
+│  │  Book             Value          Posting     Status         ││
 │  │  ──────────────────────────────────────────────────────││
-│  │  GAAP Primary     $12,450,000    🟢 GL      Current         ││
-│  │  IFRS Secondary   $12,380,000    🟢 GL      Operations      ││
-│  │  Tax (LIFO)       $11,950,000    🟢 GL      Tax             ││
-│  │  Management       $13,200,000    🟡 SL      (Subledger)     ││
+│  │  GAAP Primary     $12,450,000    🟡 SL      Reporting       ││
+│  │  IFRS Secondary   $12,380,000    🟡 SL      Reporting       ││
+│  │  Tax Book         $11,950,000    🟡 SL      Reporting       ││
+│  │  Management       $13,200,000    🟡 SL      Reporting       ││
 │  │                                                              ││
-│  │  Legend: 🟢 GL = Posts to General Ledger                       ││
-│  │          🟡 SL = Subledger Only (reporting/analysis)          ││
+│  │  🟡 SL = Subledger Only (MVP - all books)                     ││
+│  │  🟢 GL = Posts to General Ledger (Phase 2+)                   ││
 │  └─────────────────────────────────────────────────────────────┘│
 │                                                                  │
 │  ┌──────────────────────┐  ┌──────────────────────┐            │
-│  │ PERIOD CLOSE STATUS  │  │ RECONCILIATION       │            │
+│  │ SUBLEDGER STATUS   │  │ REPORTING            │            │
 │  │                      │  │                      │            │
-│  │ ✅ Allocations run   │  │ ✅ GAAP: SL↔GL match │            │
-│  │ ✅ Subledger posted  │  │ ✅ IFRS: SL↔GL match │            │
-│  │ ✅ GL posted (3 books)│ │ ✅ Tax: SL↔GL match  │            │
-│  │ ⏳ Pending: 3 items  │  │ ℹ️  Mgmt: SL only      │            │
+│  │ ✅ All books posted  │  │ ✅ Power BI ready    │            │
+│  │ ✅ Balances current  │  │ ✅ Entity Store sync │            │
+│  │ ℹ️  GL: Phase 2       │  │ ✅ Inquiries active │            │
 │  │                      │  │                      │            │
-│  │ [Complete Close]     │  │ [View Details]       │            │
+│  │ [View Subledger]     │  │ [Open Reports]       │            │
 │  └──────────────────────┘  └──────────────────────┘            │
 │                                                                  │
 │  QUICK ACTIONS                                                  │
 │  ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐   │
-│  │  Create    │ │   Run      │ │  Compare   │ │  Inquire   │   │
-│  │  Book      │ │ Allocation │ │   Books    │ │   Costs    │   │
+│  │  Create    │ │  Compare   │ │  Inquire   │ │  Export    │   │
+│  │  Book      │ │   Books    │ │   Costs    │ │  to Excel  │   │
 │  └────────────┘ └────────────┘ └────────────┘ └────────────┘   │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
@@ -1119,19 +1209,18 @@ AllocationRule:
 
 ## 12. Comparison: Draft Spec vs. This Blueprint
 
-| Aspect | Draft Spec | This Blueprint | Delta |
-|--------|------------|----------------|-------|
-| **Configuration entities** | 6+ types | 4 types | 33% reduction |
-| **Cost element records** | 20-50 manual | 0 (derived from GL) | 100% reduction |
-| **Cost object records** | 1000+ | 0 (reference existing) | 100% reduction |
-| **Posting rules** | 200-500 | 5-10 overrides | 95% reduction |
-| **Setup time estimate** | 2-4 weeks | 2-5 days | 80% reduction |
-| **Ongoing maintenance** | High | Low | Significant reduction |
-| **Subledger integration** | Unclear | All books to subledger | Unified audit trail |
-| **GL posting** | One book only | Multiple via layers (selective) | More capability |
-| **Book visibility** | Shadow vs posted | Clear GL/SubledgerOnly indicator | Better UX |
-| **GIA relationship** | Unclear | Replace with migration | Clear path |
-| **Cost Accounting relationship** | Unclear | Deprecate for new | Clear path |
+| Aspect | Draft Spec | This Blueprint (MVP) | This Blueprint (Phase 2+) | Delta |
+|--------|------------|---------------------|--------------------------|-------|
+| **Scope** | All features at once | GIA parity first | GL posting, allocation | Phased delivery |
+| **GL posting** | One book only | Subledger-only | Multiple via layers | De-risked |
+| **Valuation methods** | All at once | Weighted Avg only | +FIFO/LIFO/Std | Incremental |
+| **Configuration entities** | 6+ types | 4 types | 4 types | 33% reduction |
+| **Cost element records** | 20-50 manual | 0 (derived) | 0 (derived) | 100% reduction |
+| **Cost object records** | 1000+ | 0 (reference existing) | 0 (reference existing) | 100% reduction |
+| **Posting rules** | 200-500 | 5-10 overrides | 5-10 overrides | 95% reduction |
+| **MVP setup time** | 2-4 weeks | 2-5 days | +5 days for GL | 80% reduction |
+| **GIA migration** | Unclear | Day 1 priority | N/A | Clear path |
+| **Time to market** | 6-8 months | 4-5 months | +3-4 months | Faster MVP |
 
 ---
 
@@ -1139,25 +1228,27 @@ AllocationRule:
 
 ### For Product Leadership
 
-1. **Commit to native integration** — This must be in D365 Finance & SCM, not an add-on
-2. **Kill the complexity** — Template + override pattern; no formula engines
-3. **Use posting layers** — Multiple books posting to GL solves the core problem
-4. **Deprecate thoughtfully** — GIA and Cost Accounting get migration paths, not abrupt endings
-5. **Phase the delivery** — Foundation first (6 months), then allocation, then profitability
+1. **MVP = GIA Parity + Native** — Replace GIA's add-on friction with native capability; subledger-only first
+2. **Phase GL posting** — De-risk by proving architecture before adding GL complexity
+3. **Kill the complexity** — Template + override pattern; no formula engines
+4. **Enable migration** — GIA customers must be able to move on Day 1
+5. **Deprecate thoughtfully** — GIA and Cost Accounting get migration paths, not abrupt endings
 
 ### For Engineering
 
-1. **Spike early** — Posting layer integration, inventory close hooks, subledger extension
-2. **Reuse aggressively** — Existing valuation engines, existing posting infrastructure
-3. **Test at scale** — 10M+ transactions; 50+ cost books; parallel processing
-4. **Build migration tools** — GIA data to new CostBook format
+1. **MVP scope is smaller** — Weighted Avg only; no GL posting; no inventory close
+2. **Spike subledger extension** — Adding BookId to subledger is the key technical risk
+3. **Build migration first** — GIA migration tools are MVP-critical
+4. **Phase 2 spikes early** — Start GL posting spike during MVP development
+5. **Reuse aggressively** — Existing Weighted Avg engine; existing subledger framework
 
 ### For Go-to-Market
 
-1. **Position clearly** — "Unified Costing: Multi-GAAP inventory valuation, simplified"
-2. **Target distribution first** — Clearest use case; fastest adoption
-3. **Train the channel** — This is simpler than Cost Accounting; retrain consultants
-4. **Measure adoption** — Time to value, configuration complexity, customer satisfaction
+1. **Position MVP clearly** — "Native GIA: Multi-ledger inventory valuation, without the add-on"
+2. **Target GIA customers first** — Easiest migration path; immediate value
+3. **Set Phase 2 expectations** — "GL posting coming in [date]; MVP is reporting-ready"
+4. **Train the channel** — MVP is even simpler than full solution; 1-day training
+5. **Measure migration** — Track GIA customer adoption as primary MVP metric
 
 ---
 
@@ -1186,8 +1277,10 @@ AllocationRule:
 
 ---
 
-*Document Version: 1.1*  
+*Document Version: 1.2*  
 *Date: January 20, 2026*  
 *Status: Expert Blueprint for AI ERP Unified Costing*  
 *Perspectives: Costing | Finance | Product Manager | Program Manager | Architecture | Engineering | Consulting*  
-*Key Update: Subledger-first architecture; clear GL vs SubledgerOnly book designation*
+*Key Updates:*
+- *v1.1: Subledger-first architecture; clear GL vs SubledgerOnly book designation*
+- *v1.2: MVP = GIA parity + subledger-only; GL posting moved to Phase 2*
